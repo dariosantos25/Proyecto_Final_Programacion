@@ -23,11 +23,19 @@ def leer_df():
     return df
 
 
+def ajustar_eje_anios(fig, inicio, fin):
+    #Si el rango es largo (mas de 12) se muestra un año si y uno no para que no se vea chafa
+    #Se cuenta desde el ultimo año para que salga el 2024 cuadno se ocupe
+    paso = 1 if (fin - inicio) <= 12 else 2
+    fig.update_xaxes(tick0=fin, dtick=paso, tickangle=0)
+    return fig
+
+
 def dashboard1():
     #Titulo de la ventana y simbolo
     st.set_page_config(
-        page_title="Precios",
-        page_icon="👻",
+        page_title="Evolución de los precios",
+        page_icon="📊",
         layout="wide"
     )
     #leer los datos
@@ -52,6 +60,12 @@ def dashboard1():
         format_func=lambda c: NOMBRES[c]
     )
 
+    #Con un solo año no se puede calcular inflacion ni variacion
+    #antes salia error pero ahora un mensaje para que pongan minimo 2
+    if inicio == fin:
+        st.warning("Elige un rango de al menos dos años en la barra lateral.")
+        st.stop()
+
     #Filtrar los datos por el rango de años
     filtrado = datos[datos["Periodo"].between(inicio, fin)]
 
@@ -62,16 +76,34 @@ def dashboard1():
     inflacion_prom = filtrado["Inflacion_General"].mean()  #ignora el NaN de 2000
 
     col1, col2, col3 = st.columns(3)
-    col1.metric(f"INPC general {inicio}", f"{primero['INPC_General']:.1f}")
+    col1.metric(
+        f"INPC general en {inicio} (puntos de índice)",
+        f"{primero['INPC_General']:.1f} pts"
+    )
+    col1.caption(
+        "Nivel del índice en el primer año del rango. Se mide en puntos "
+        "de índice (en 2018 vale cerca de 100), no en pesos ni en porcentaje."
+    )
     col2.metric(
-        f"INPC general {fin}",
-        f"{ultimo['INPC_General']:.1f}",
+        f"INPC general en {fin} (puntos de índice)",
+        f"{ultimo['INPC_General']:.1f} pts",
         delta=f"{variacion:.1f}% acumulado"
     )
-    col3.metric("Inflación promedio anual", f"{inflacion_prom:.2f}%")
+    col2.caption(
+        "Nivel del índice en el último año del rango. La flecha indica "
+        "cuánto cambió (%) respecto al primer año."
+    )
+    col3.metric(
+        "Inflación promedio anual (% por año)",
+        f"{inflacion_prom:.2f}%"
+    )
+    col3.caption(
+        "Promedio de la inflación de cada año del rango. Indica en cuánto "
+        "subieron los precios, en promedio, de un año al siguiente."
+    )
     st.caption(
-        "El INPC está calculado como promedio anual de los índices mensuales, "
-        "por lo que la inflación anual puede diferir ligeramente de la cifra "
+        "Nota: el INPC se calcula aquí como promedio anual de los índices "
+        "mensuales, por lo que la inflación anual puede diferir de la cifra "
         "oficial de diciembre a diciembre."
     )
 
@@ -87,10 +119,17 @@ def dashboard1():
             x="Periodo",
             y="INPC_General",
             title="Evolución del INPC general",
-            labels={"Periodo": "Año", "INPC_General": "Índice INPC"},
+            labels={"Periodo": "Año", "INPC_General": "Índice INPC (puntos)"},
             markers=True
         )
+        ajustar_eje_anios(graficaA, inicio, fin)
         st.plotly_chart(graficaA, use_container_width=True)
+        st.caption(
+            f"Muestra el nivel del índice año por año. Entre {inicio} y {fin} "
+            f"pasó de {primero['INPC_General']:.1f} a "
+            f"{ultimo['INPC_General']:.1f} puntos. Entre más empinada la "
+            "línea, más rápido suben los precios."
+        )
 
     #Grafica B: componentes elegidos en el multiselect
     with colB:
@@ -110,9 +149,23 @@ def dashboard1():
                 y="Índice",
                 color="Componente",
                 title="Comparación de los componentes del INPC",
-                labels={"Periodo": "Año"}
+                labels={"Periodo": "Año", "Índice": "Índice (puntos)"}
+            )
+            #para ajustar la leyesnda de la grafica, para que quede abajo y se aproveche
+            #mas el espacio vaya
+            ajustar_eje_anios(graficaB, inicio, fin)
+            graficaB.update_layout(
+                legend_title_text="",
+                legend=dict(orientation="h", yanchor="top", y=-0.3, xanchor="left", x=0)
             )
             st.plotly_chart(graficaB, use_container_width=True)
+            mayor = ultimo[seleccion].astype(float).idxmax()
+            st.caption(
+                "Cada línea es un componente del INPC. Como todos valen cerca "
+                "de 100 en 2018, la distancia entre líneas muestra cuáles han "
+                f"subido más que otros. En {fin}, el índice más alto es el de "
+                f"{NOMBRES[mayor]} ({ultimo[mayor]:.1f} puntos)."
+            )
         else:
             st.warning("Selecciona al menos un componente en la barra lateral.")
 
@@ -123,14 +176,25 @@ def dashboard1():
     #Grafica C: inflacion anual del INPC general
     with colC:
         st.subheader("Inflación anual")
+        inflacion = filtrado.dropna(subset=["Inflacion_General"])
         graficaC = px.bar(
-            filtrado.dropna(subset=["Inflacion_General"]),
+            inflacion,
             x="Periodo",
             y="Inflacion_General",
             title="Inflación anual del INPC general (%)",
             labels={"Periodo": "Año", "Inflacion_General": "Inflación (%)"}
         )
+        ajustar_eje_anios(graficaC, inicio, fin)
         st.plotly_chart(graficaC, use_container_width=True)
+        fila_max = inflacion.loc[inflacion["Inflacion_General"].idxmax()]
+        fila_min = inflacion.loc[inflacion["Inflacion_General"].idxmin()]
+        st.caption(
+            "Cada barra es cuánto subieron los precios (%) respecto al año "
+            f"anterior. La inflación más alta del rango fue de "
+            f"{fila_max['Inflacion_General']:.1f}% en {int(fila_max['Periodo'])} "
+            f"y la más baja de {fila_min['Inflacion_General']:.1f}% en "
+            f"{int(fila_min['Periodo'])}."
+        )
 
     #Grafica D: variacion acumulada de cada componente en el rango
     with colD:
@@ -150,6 +214,14 @@ def dashboard1():
             text_auto=".1f"
         )
         st.plotly_chart(graficaD, use_container_width=True)
+        mayor_var = acumulada.iloc[-1]
+        menor_var = acumulada.iloc[0]
+        st.caption(
+            f"Compara cuánto subió cada índice (%) entre {inicio} y {fin}. "
+            f"{mayor_var['Componente']} subió más ({mayor_var['Variación (%)']:.1f}%) "
+            f"y {menor_var['Componente']} subió menos "
+            f"({menor_var['Variación (%)']:.1f}%)."
+        )
 
     #tabla con los datos seleccionados vaya
     with st.expander("Ver datos del rango seleccionado"):
