@@ -2,7 +2,8 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
-
+#Importamos los estilos predefinidos
+from estilos import obtener_paleta_pastel, aplicar_estilo_grafica
 #Nombres mas faciles para los indicadores INPC
 NOMBRES = {
     "INPC_General": "General",
@@ -40,7 +41,8 @@ def dashboard1():
     )
     #leer los datos
     datos = leer_df()
-
+    # Cargar paleta de colores
+    paleta = obtener_paleta_pastel()
     #Titulo, subtitulo
     st.title("Dashboard 1: Evolución de los precios")
     st.subheader("¿Cómo han evolucionado los precios de los bienes y servicios en México?")
@@ -123,7 +125,23 @@ def dashboard1():
             markers=True
         )
         ajustar_eje_anios(graficaA, inicio, fin)
-        st.plotly_chart(graficaA, use_container_width=True)
+
+        aplicar_estilo_grafica(graficaA, paleta)
+
+        graficaA.update_traces(
+            line=dict(color=paleta["verde_oscuro"], width=3),
+            marker=dict(
+                color=paleta["verde"],
+                size=7,
+                line=dict(color=paleta["verde_oscuro"], width=1)
+            )
+        )
+
+        st.plotly_chart(
+            graficaA,
+            use_container_width=True,
+            theme=None
+        )
         st.caption(
             f"Muestra el nivel del índice año por año. Entre {inicio} y {fin} "
             f"pasó de {primero['INPC_General']:.1f} a "
@@ -149,16 +167,37 @@ def dashboard1():
                 y="Índice",
                 color="Componente",
                 title="Comparación de los componentes del INPC",
-                labels={"Periodo": "Año", "Índice": "Índice (puntos)"}
+                labels={"Periodo": "Año", "Índice": "Índice (puntos)"},
+                color_discrete_sequence=[
+                    paleta["verde_oscuro"],
+                    paleta["amarillo"],
+                    paleta["verde_medio"],
+                    paleta["durazno"],
+                    paleta["coral"]
+                ]
             )
-            #para ajustar la leyesnda de la grafica, para que quede abajo y se aproveche
+            #para ajustar la leyenda de la grafica, para que quede abajo y se aproveche
             #mas el espacio vaya
             ajustar_eje_anios(graficaB, inicio, fin)
+
+            aplicar_estilo_grafica(graficaB, paleta)
+
             graficaB.update_layout(
                 legend_title_text="",
-                legend=dict(orientation="h", yanchor="top", y=-0.3, xanchor="left", x=0)
+                legend=dict(
+                    orientation="h",
+                    yanchor="top",
+                    y=-0.3,
+                    xanchor="left",
+                    x=0
+                )
             )
-            st.plotly_chart(graficaB, use_container_width=True)
+
+            st.plotly_chart(
+                graficaB,
+                use_container_width=True,
+                theme=None
+            )
             mayor = ultimo[seleccion].astype(float).idxmax()
             st.caption(
                 "Cada línea es un componente del INPC. Como todos valen cerca "
@@ -185,7 +224,20 @@ def dashboard1():
             labels={"Periodo": "Año", "Inflacion_General": "Inflación (%)"}
         )
         ajustar_eje_anios(graficaC, inicio, fin)
-        st.plotly_chart(graficaC, use_container_width=True)
+
+        aplicar_estilo_grafica(graficaC, paleta)
+
+        graficaC.update_traces(
+            marker_color=paleta["verde"],
+            marker_line_color=paleta["verde_oscuro"],
+            marker_line_width=0.6
+        )
+
+        st.plotly_chart(
+            graficaC,
+            use_container_width=True,
+            theme=None
+        )
         fila_max = inflacion.loc[inflacion["Inflacion_General"].idxmax()]
         fila_min = inflacion.loc[inflacion["Inflacion_General"].idxmin()]
         st.caption(
@@ -213,7 +265,25 @@ def dashboard1():
             title=f"Variación acumulada del INPC, {inicio}-{fin} (%)",
             text_auto=".1f"
         )
-        st.plotly_chart(graficaD, use_container_width=True)
+        aplicar_estilo_grafica(graficaD, paleta)
+
+        graficaD.update_traces(
+            marker_color=[
+                paleta["amarillo"],
+                paleta["durazno"],
+                paleta["verde"],
+                paleta["verde_medio"],
+                paleta["verde_oscuro"]
+            ],
+            marker_line_width=0.6,
+            marker_line_color=paleta["verde_oscuro"]
+        )
+
+        st.plotly_chart(
+            graficaD,
+            use_container_width=True,
+            theme=None
+        )
         mayor_var = acumulada.iloc[-1]
         menor_var = acumulada.iloc[0]
         st.caption(

@@ -23,7 +23,7 @@ def consultar_inpc():
         df=df[(df["Periodo"].str[:4].astype(int) >= 2000)&(df["Periodo"].str[:4].astype(int)<= 2024)]
         #Convertir los valores a numeros decimales
         df["Valor"] = df["Valor"].astype(float)
-        # Reiniciar los indices
+        #Reiniciar los indices
         df.reset_index(inplace=True, drop=True)
 
         print("\nDatos del INPC")
@@ -44,7 +44,7 @@ def consultar_nacimientos():
     if response.status_code ==200:
         data= response.json()
         datos =[]
-        # Recorrer las series y sus observaciones
+        #Recorrer las series y sus observaciones
         for serie in data["Series"]:
             for observacion in serie["OBSERVATIONS"]:
                 # Seleccionar los datos de cobertura nacional
@@ -104,14 +104,14 @@ def consultar_fecundidad():
     else:
         print("Error al consultar la fecundidad:",response.status_code)
 
-# Funcion para consultar el consumo de los hogares en moneda constante
+#Funcion para consultar el consumo de los hogares en moneda constante
 def consultar_consumo():
     endpoint="https://api.worldbank.org/v2/country/MEX/indicator/NE.CON.PRVT.KN?date=2000:2024&format=json&per_page=100"
     response =requests.get(endpoint, timeout=30)
     if response.status_code ==200:
         data= response.json()
         datos = []
-        # Recorrer las observaciones obtenidas
+        #Recorrer las observaciones obtenidas
         for observacion in data[1]:
             datos.append({
                 "Indicador": observacion["indicator"]["id"],
@@ -119,7 +119,7 @@ def consultar_consumo():
                 "Valor":observacion["value"]
             })
         df = pd.DataFrame(datos)
-        # Filtrar los registros del periodo 2000 a 2024
+        #Filtrar los registros del periodo 2000 a 2024
         df = df[(df["Periodo"].astype(int) >= 2000) & (df["Periodo"].astype(int) <= 2024)]
         #Convertir los valores a numeros decimales
         df["Valor"] = df["Valor"].astype(float)

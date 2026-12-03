@@ -17,7 +17,7 @@ def integrar_datos():
    df_crecimiento.rename(columns=  {"Valor":"Crecimiento_Consumo"},inplace=True)
    df_consumo_pib.rename(columns={"Valor":"Consumo_Porcentaje_PIB"}, inplace=True)
 
-   # Elimina las columnas de indicadores
+   #Elimina las columnas de indicadores
    df_nacimientos.drop(columns=["Indicador"], inplace=True)
    df_fecundidad.drop(columns=["Indicador"],inplace=True)
    df_consumo.drop(columns=["Indicador"],inplace=True)
@@ -31,22 +31,22 @@ def integrar_datos():
    df =pd.merge(df,df_crecimiento,on="Periodo",how="inner")
    df=pd.merge(df,df_consumo_pib, on="Periodo",how="inner")
 
-   # Ordenar los datos por año
+   #Ordenar los datos por año
    df.sort_values("Periodo", inplace=True)
 
-   # Reiniciar los indices
+   #Reiniciar los indices
    df.reset_index(inplace=True, drop=True)
 
-   # Comprobar si los nacimientos tienen valores decimales
+   #Comprobar si los nacimientos tienen valores decimales
    print("\nRevision de nacimientos")
    print("Parte decimal de los valores:")
    print(df["Nacimientos"] % 1)
 
-   # Convertir nacimientos a numeros enteros
+   #Convertir nacimientos a numeros enteros
    if (df["Nacimientos"] % 1 == 0).all():
        df["Nacimientos"] = df["Nacimientos"].astype(int)
 
-   # Mostrar los datos integrados
+   #Mostrar los datos integrados
    print("\nDatos integrados")
    print(df.dtypes)
    print(df.head())
@@ -54,15 +54,15 @@ def integrar_datos():
    print("Cantidad de registros:", len(df))
    print("Cantidad de columnas:", len(df.columns))
 
-   # Revisar valores nulos
+   #Revisar valores nulos
    print("\nRevision de valores nulos")
    print(df.isnull().sum())
 
-   # Revisar registros duplicados completos
+   #Revisar registros duplicados completos
    print("\nRevision de registros duplicados")
    print("Registros duplicados:", df.duplicated().sum())
 
-   # Revisar años duplicados
+   # evisar años duplicados
    print("\nRevision de años duplicados")
    print("Años duplicados:", df["Periodo"].duplicated().sum())
 
@@ -71,21 +71,21 @@ def integrar_datos():
    else:
        print("No existen años duplicados")
 
-   # Revisar los años registrados
+   #Revisar los años registrados
    print("\nAños registrados")
    print(df["Periodo"].unique())
 
-   # Contar registros por año
+   #Contar registros por año
    print("\nCantidad de registros por año")
    print(df["Periodo"].value_counts().sort_index())
 
-   # Obtener estadisticas descriptivas
+   #Obtener estadisticas descriptivas
    print("\nEstadisticas descriptivas")
    print(df.describe())
 
    # Guardar los datos integrados
    df.to_csv("datos/Datos_Integrados.csv", index=False, encoding="utf-8-sig")
 
-# Ejecutar la integración
+#Ejecutar la integración
 if __name__ == "__main__":
    integrar_datos()
