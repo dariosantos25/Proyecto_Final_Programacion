@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
+from datos_sql import leer_datos_sql
 
 # Importa las funciones de estilo para reutilizarlas en los demas dashboards
 from estilos import obtener_paleta_pastel, aplicar_estilo_grafica
@@ -9,7 +10,7 @@ from estilos import obtener_paleta_pastel, aplicar_estilo_grafica
 @st.cache_data
 
 def leer_df():
-    df = pd.read_csv("datos/Datos_Integrados.csv")
+    df = leer_datos_sql()
 
     columnas_necesarias = [
         "Periodo",
@@ -112,24 +113,28 @@ def dashboard2():
     col1.metric(
         f"Consumo de los hogares en {fin}",
         f"{ultimo['Consumo_Billones']:,.2f} billones",
+        border=True
     )
     col1.caption("Consumo expresado en pesos constantes.")
 
     col2.metric(
         "Variación acumulada del consumo",
         f"{variacion_acumulada:,.2f}%",
+        border=True
     )
     col2.caption(f"Cambio total entre {inicio} y {fin}.")
 
     col3.metric(
         "Crecimiento anual promedio",
         f"{crecimiento_promedio:,.2f}%" if crecimiento_promedio is not None else "Sin datos",
+        border=True
     )
     col3.caption("Promedio de las tasas anuales del periodo seleccionado.")
 
     col4.metric(
         f"Consumo como porcentaje del PIB en {fin}",
         f"{participacion_final:,.2f}%" if pd.notna(participacion_final) else "Sin datos",
+        border=True
     )
     col4.caption("Participación del consumo de los hogares en el PIB.")
 

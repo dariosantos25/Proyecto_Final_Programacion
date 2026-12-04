@@ -78,6 +78,8 @@ select * from Valores
 SELECT * FROM Periodos
 ORDER BY Anio
 
+SELECT COUNT(*) FROM Valores
+
 SELECT
     IdPeriodo,
     IdIndicador,

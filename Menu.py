@@ -8,39 +8,6 @@ st.set_page_config(
     layout="wide"
 )
 
-#Tipografia de letra directa de un font de google para no tener que tenerlo descargado
-st.markdown("""
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700;800&display=swap');
-
-html, body, [class*="st-"] {
-    font-family: 'Inter', sans-serif;
-}
-
-h1, h2, h3 {
-    font-family: 'Montserrat', sans-serif;
-}
-
-h1 {
-    font-size: 1.8rem !important;
-    font-weight: 700;
-}
-
-.bienvenida {
-    background-color: rgba(183, 217, 197, 0.20);
-    padding: 25px;
-    border-radius: 15px;
-    margin-top: 15px;
-    margin-bottom: 20px;
-}
-
-.bienvenida p {
-    font-size: 16px;
-    line-height: 1.6;
-}
-
-</style>
-""", unsafe_allow_html=True)
 
 
 #Titulo
@@ -50,10 +17,13 @@ st.caption("Análisis Estadístico | 2000–2024")
 
 
 #Imagen de la portada
-st.image(
-    "imagenes/portada.png",
-    use_container_width=True
-)
+col1, col2, col3 = st.columns([1, 2, 1])
+
+with col2:
+    st.image(
+        "imagenes/portada.png",
+        width=500
+    )
 
 
 #Descripcion

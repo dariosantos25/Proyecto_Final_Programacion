@@ -1,13 +1,14 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
+from datos_sql import leer_datos_sql
 
 from estilos import obtener_paleta_pastel, aplicar_estilo_grafica
 
 
 def leer_df():
 
-    df = pd.read_csv("datos/Datos_Integrados.csv")
+    df = leer_datos_sql()
 
     columnas_numericas = [
         "Nacimientos",
@@ -78,22 +79,26 @@ def dashboard3():
 
     col1.metric(
         "Nacimientos en el último año",
-        f"{nacimientos_final:,.0f}"
+        f"{nacimientos_final:,.0f}",
+        border=True
     )
 
     col2.metric(
         "Cambio de nacimientos",
-        f"{cambio_nacimientos:.2f}%"
+        f"{cambio_nacimientos:.2f}%",
+        border=True
     )
 
     col3.metric(
         "Tasa de fecundidad final",
-        f"{fecundidad_final:.3f}"
+        f"{fecundidad_final:.3f}",
+        border=True
     )
 
     col4.metric(
         "Cambio de fecundidad",
-        f"{cambio_fecundidad:.2f}%"
+        f"{cambio_fecundidad:.2f}%",
+        border=True
     )
 
     st.divider()
@@ -305,11 +310,12 @@ def dashboard3():
         "Consumo"
     ]
 
-    st.dataframe(
-        df_filtrado[columnas_tabla].round(3),
-        use_container_width=True,
-        hide_index=True
-    )
+    with st.expander("Ver datos del rango seleccionado"):
+        st.dataframe(
+            df_filtrado[columnas_tabla].round(3),
+            use_container_width=True,
+            hide_index=True
+        )
 
     #Notas metodologicas
     with st.expander("Notas metodológicas"):

@@ -2,8 +2,11 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
+from datos_sql import leer_datos_sql
+
 #Importamos los estilos predefinidos
 from estilos import obtener_paleta_pastel, aplicar_estilo_grafica
+
 #Nombres mas faciles para los indicadores INPC
 NOMBRES = {
     "INPC_General": "General",
@@ -17,7 +20,7 @@ COMPONENTES = [c for c in NOMBRES if c != "INPC_General"]
 
 @st.cache_data
 def leer_df():
-    df = pd.read_csv("datos/Datos_Integrados.csv")
+    df = leer_datos_sql()
     #Inflacion anual del INPC general en %. Se calcula con todas los años
     #antes de filtrar, para no perder el primer año del rango
     df["Inflacion_General"] = df["INPC_General"].pct_change() * 100
@@ -80,7 +83,8 @@ def dashboard1():
     col1, col2, col3 = st.columns(3)
     col1.metric(
         f"INPC general en {inicio} (puntos de índice)",
-        f"{primero['INPC_General']:.1f} pts"
+        f"{primero['INPC_General']:.1f} pts",
+        border=True
     )
     col1.caption(
         "Nivel del índice en el primer año del rango. Se mide en puntos "
@@ -89,7 +93,8 @@ def dashboard1():
     col2.metric(
         f"INPC general en {fin} (puntos de índice)",
         f"{ultimo['INPC_General']:.1f} pts",
-        delta=f"{variacion:.1f}% acumulado"
+        delta=f"{variacion:.1f}% acumulado",
+        border=True
     )
     col2.caption(
         "Nivel del índice en el último año del rango. La flecha indica "
@@ -97,7 +102,8 @@ def dashboard1():
     )
     col3.metric(
         "Inflación promedio anual (% por año)",
-        f"{inflacion_prom:.2f}%"
+        f"{inflacion_prom:.2f}%",
+        border=True
     )
     col3.caption(
         "Promedio de la inflación de cada año del rango. Indica en cuánto "
