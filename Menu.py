@@ -1,4 +1,6 @@
 import streamlit as st
+from estilos import obtener_paleta_pastel, aplicar_estilo_grafica, aplicar_estilo_pagina, encabezado
+
 #Hay que ejecutar este archivo para abrir el menú de dashboards:
 #py -m streamlit run Menu.py
 
@@ -11,10 +13,8 @@ st.set_page_config(
 
 
 #Titulo
-st.title("Precios, consumo y natalidad en México")
-
-st.caption("Análisis Estadístico | 2000–2024")
-
+encabezado("Precios, consumo y natalidad en México",
+               "Análisis Estadístico | 2000–2024")
 
 #Imagen de la portada
 col1, col2, col3 = st.columns([1, 2, 1])

@@ -1,3 +1,5 @@
+import streamlit as st
+
 
 def obtener_paleta_pastel():
     #Colores que se reciclaran para los dashboards a consejo del profe
@@ -34,12 +36,12 @@ def aplicar_estilo_grafica(fig, paleta):
             paleta["verde_medio"]
         ],
         font=dict(
-            family="Inter, sans-serif",
-            size=12
+            size=12,
+            #Texto claro para que se lea sobre el fondo oscuro
+            color=paleta["texto"]
         ),
         title=dict(
             font=dict(
-                family="Montserrat, sans-serif",
                 size=17
             ),
             x=0.02,
@@ -47,10 +49,7 @@ def aplicar_estilo_grafica(fig, paleta):
         ),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        margin=dict(l=25, r=20, t=65, b=35),
-        hoverlabel=dict(
-            font_family="Inter, sans-serif"
-        )
+        margin=dict(l=25, r=20, t=65, b=35)
     )
 
     fig.update_xaxes(
@@ -65,3 +64,48 @@ def aplicar_estilo_grafica(fig, paleta):
     )
 
     return fig
+
+
+def aplicar_estilo_pagina():
+    #Estilo comun para todas las paginas (recuadro del encabezado)
+    #No cambia el tipo de letra
+    #Se llama una vez, justo despues de st.set_page_config
+    st.markdown("""
+<style>
+/* Recuadro del titulo de cada dashboard */
+.encabezado {
+    background-color: rgba(183, 217, 197, 0.20);
+    border-left: 6px solid #8FBEA3;
+    padding: 20px 26px;
+    border-radius: 12px;
+    margin-bottom: 22px;
+}
+
+.encabezado h1 {
+    font-size: 1.8rem !important;
+    font-weight: 700;
+    margin: 0;
+    padding: 0;
+}
+
+.encabezado p {
+    font-size: 16px;
+    line-height: 1.5;
+    margin: 8px 0 0 0;
+    opacity: 0.85;
+}
+</style>
+""", unsafe_allow_html=True)
+
+
+def encabezado(titulo, pregunta):
+    #Titulo del dashboard con la pregunta que responde, en un recuadro
+    st.markdown(
+        f"""
+<div class="encabezado">
+    <h1>{titulo}</h1>
+    <p>{pregunta}</p>
+</div>
+""",
+        unsafe_allow_html=True
+    )

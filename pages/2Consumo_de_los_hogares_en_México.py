@@ -4,7 +4,7 @@ import plotly.express as px
 from datos_sql import leer_datos_sql
 
 # Importa las funciones de estilo para reutilizarlas en los demas dashboards
-from estilos import obtener_paleta_pastel, aplicar_estilo_grafica
+from estilos import obtener_paleta_pastel, aplicar_estilo_grafica, aplicar_estilo_pagina, encabezado
 
 
 @st.cache_data
@@ -53,16 +53,15 @@ def dashboard2():
         page_title="Consumo de los hogares en México",
         layout="wide",
     )
-
+    aplicar_estilo_pagina()
     #Carga de datos y paleta de colores
     datos = leer_df()
     paleta = obtener_paleta_pastel()
 
     #Encabezado del dashboard
-    st.title("Dashboard 2: Consumo de los hogares en México")
-    st.subheader(
-        "¿Cómo ha cambiado el consumo de los hogares y qué proporción representa del PIB?"
-    )
+    encabezado("Dashboard 2: Consumo de los hogares en México",
+               "¿Cómo ha cambiado el consumo de los hogares y qué proporción representa del PIB?")
+
     st.caption(
         "Periodo de análisis: 2000–2024. El consumo se presenta en billones "
         "de pesos constantes."

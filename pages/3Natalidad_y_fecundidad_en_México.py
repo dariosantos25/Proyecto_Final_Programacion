@@ -3,7 +3,8 @@ import pandas as pd
 import plotly.express as px
 from datos_sql import leer_datos_sql
 
-from estilos import obtener_paleta_pastel, aplicar_estilo_grafica
+from estilos import obtener_paleta_pastel, aplicar_estilo_grafica, aplicar_estilo_pagina, encabezado
+
 
 
 def leer_df():
@@ -29,13 +30,11 @@ def leer_df():
 
 
 def dashboard3():
+    aplicar_estilo_pagina()
+    encabezado("Dashboard 3: Natalidad y fecundidad en México (2000–2024)",
+               "Análisis de la evolución de los nacimientos, la fecundidad "
+        "y su relación estadística con los precios y el consumo.")
 
-    st.title("Dashboard 3: Natalidad y fecundidad en México (2000–2024)")
-
-    st.write(
-        "Análisis de la evolución de los nacimientos, la fecundidad "
-        "y su relación estadística con los precios y el consumo."
-    )
 
     df = leer_df()
     paleta = obtener_paleta_pastel()

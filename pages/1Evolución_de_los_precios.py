@@ -5,7 +5,7 @@ import plotly.express as px
 from datos_sql import leer_datos_sql
 
 #Importamos los estilos predefinidos
-from estilos import obtener_paleta_pastel, aplicar_estilo_grafica
+from estilos import obtener_paleta_pastel, aplicar_estilo_grafica, aplicar_estilo_pagina, encabezado
 
 #Nombres mas faciles para los indicadores INPC
 NOMBRES = {
@@ -42,13 +42,16 @@ def dashboard1():
         page_icon="📊",
         layout="wide"
     )
+    aplicar_estilo_pagina()
     #leer los datos
     datos = leer_df()
     # Cargar paleta de colores
     paleta = obtener_paleta_pastel()
     #Titulo, subtitulo
-    st.title("Dashboard 1: Evolución de los precios")
-    st.subheader("¿Cómo han evolucionado los precios de los bienes y servicios en México?")
+    encabezado(
+        "Dashboard 1: Evolución de los precios",
+        "¿Cómo han evolucionado los precios de los bienes y servicios en México?"
+    )
 
     #filtros para el sidebar
     st.sidebar.header(" 🔎︎ Filtros")
