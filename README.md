@@ -29,31 +29,31 @@ Al iniciar, se abrirá la aplicación de Streamlit con el menú principal, desde
 
 Importante: Es necesario ejecutar primero insert.sql para crear y cargar la base de datos. Después de completar este paso, se debe ejecutar Ejecutar_Menu.py para que los dashboards puedan consultar la información almacenada.
 
-# Opción 2. Ejecutar el proceso ETL desde el inicio
+# Opción 2. Ejecutar el todo proceso desde el inicio
 
-Esta opción permite realizar nuevamente el proceso de extracción, transformación, integración y almacenamiento de los datos.
+Esta opción permite realizar nuevamente el proceso de extracción, transformación, integración y almacenamiento de los datos. Archivos que se tiene que ejecutar para que funcione el proyecto:
 
-1.Extracción - Extraccion.py
+1.Extraccion.py
 
 Realiza las consultas a las API del INEGI y del Banco Mundial para obtener los indicadores económicos y demográficos utilizados en el proyecto. Los datos extraídos se guardan en archivos CSV dentro de la carpeta datos.
 
-2.Transformación - Transformacion.py
+2.Transformacion.py
 
 Realiza la limpieza y preparación de los datos extraídos, revisando los periodos, formatos y valores necesarios para que la información pueda utilizarse correctamente.
 
-3.Integración - integracion.py
+3.integracion.py
 
 Integra los archivos de datos previamente transformados para preparar la información que será almacenada en la base de datos.
 
-4.Creación de la base de datos - Proyecto_programacion.sql
+4.Proyecto_programacion.sql
 
 Contiene las instrucciones SQL para crear la base de datos y sus tablas, así como establecer las relaciones necesarias para almacenar la información del proyecto.
 
-5.Conexión y carga - carga.py
+5.carga.py
 
 Contiene la configuración y las funciones necesarias para establecer la conexión entre Python y SQL Server, permitiendo trabajar con la base de datos desde el proyecto.
 
-6.Ejecución de los dashboards - Ejecutar_Menu.py
+6.Ejecutar_Menu.py
 
 Una vez que la base de datos se encuentre creada y tenga la información cargada, se ejecuta este archivo para iniciar la aplicación de Streamlit y consultar los tres dashboards.
 
