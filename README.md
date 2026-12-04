@@ -15,7 +15,7 @@ Pasos para ejecutar el proyecto:
 
 2.Abrir el archivo insert.sql.
 
-3.Copiar todo el código del archivo y ejecutarlo en una nueva consulta de SQL Server.
+3.Seleccionar todo el código del archivo y ejecutarlo.
 
 4.Esperar a que termine la ejecución para que se cree y se llene la base de datos con la información necesaria.
 
