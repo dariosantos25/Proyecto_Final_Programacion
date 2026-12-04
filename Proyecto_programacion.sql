@@ -69,22 +69,3 @@ VALUES
 GO
 
 
-SELECT * FROM Fuentes
-
-SELECT * FROM Indicadores
-
-select * from Valores
-
-SELECT * FROM Periodos
-ORDER BY Anio
-
-SELECT COUNT(*) FROM Valores
-
-SELECT
-    IdPeriodo,
-    IdIndicador,
-    Valor
-FROM Valores
-ORDER BY
-    IdPeriodo,
-    IdIndicador
