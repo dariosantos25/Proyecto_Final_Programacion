@@ -41,7 +41,7 @@ def dashboard3():
     paleta = obtener_paleta_pastel()
 
     #Filtro de años
-    st.sidebar.header("Filtros")
+    st.sidebar.header(" 🔎︎ Filtros")
 
     anio_min = int(df["Periodo"].min())
     anio_max = int(df["Periodo"].max())

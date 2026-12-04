@@ -51,7 +51,7 @@ def dashboard1():
     st.subheader("¿Cómo han evolucionado los precios de los bienes y servicios en México?")
 
     #filtros para el sidebar
-    st.sidebar.header("Filtros")
+    st.sidebar.header(" 🔎︎ Filtros")
     inicio, fin = st.sidebar.slider(
         "Rango de años",
         min_value=int(datos["Periodo"].min()),
