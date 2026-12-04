@@ -1,4 +1,3 @@
-#imports necesarios
 import streamlit as st
 import pandas as pd
 import plotly.express as px
@@ -8,24 +7,24 @@ from datos_sql import leer_datos_sql
 from estilos import obtener_paleta_pastel, aplicar_estilo_grafica, aplicar_estilo_pagina, encabezado
 
 #Nombres mas faciles para los indicadores INPC
-NOMBRES = {
-    "INPC_General": "General",
+NOMBRES={
+    "INPC_General":"General",
     "INPC_Mercancias": "Mercancías",
     "INPC_Servicios": "Servicios",
-    "INPC_Agropecuarios": "Agropecuarios",
-    "INPC_Energeticos_Gobierno": "Energéticos y tarifas de gobierno",
+    "INPC_Agropecuarios":"Agropecuarios",
+    "INPC_Energeticos_Gobierno":"Energéticos y tarifas de gobierno",
 }
-COMPONENTES = [c for c in NOMBRES if c != "INPC_General"]
+COMPONENTES= [c for c in NOMBRES if c != "INPC_General"]
 
-
-@st.cache_data
+@st.cache_data(ttl=3600)
 def leer_df():
-    df = leer_datos_sql()
+    df=leer_datos_sql()
+    #Ordenar los datos cronologicamente
+    df=df.sort_values("Periodo").reset_index(drop=True)
     #Inflacion anual del INPC general en %. Se calcula con todas los años
     #antes de filtrar, para no perder el primer año del rango
-    df["Inflacion_General"] = df["INPC_General"].pct_change() * 100
+    df["Inflacion_General"]=df["INPC_General"].pct_change() * 100
     return df
-
 
 def ajustar_eje_anios(fig, inicio, fin):
     #Si el rango es largo (mas de 12) se muestra un año si y uno no para que no se vea chafa
@@ -38,9 +37,10 @@ def ajustar_eje_anios(fig, inicio, fin):
 def dashboard1():
     #Titulo de la ventana y simbolo
     st.set_page_config(
-        page_title="Evolución de los precios",
-        page_icon="📊",
-        layout="wide"
+        page_title="Evolución de los precios | Proyecto final",
+        page_icon=":material/monitoring:",
+        layout="wide",
+        initial_sidebar_state="expanded"
     )
     aplicar_estilo_pagina()
     #leer los datos
@@ -49,23 +49,38 @@ def dashboard1():
     paleta = obtener_paleta_pastel()
     #Titulo, subtitulo
     encabezado(
-        "Dashboard 1: Evolución de los precios",
+        "Evolución de los precios",
         "¿Cómo han evolucionado los precios de los bienes y servicios en México?"
     )
 
+    #Introduccion del analisis
+    st.subheader(":material/info: Acerca de este análisis")
+
+    with st.container(border=True):
+        st.write(
+            "En este apartado se analiza la evolución de los precios en México "
+            "mediante el Índice Nacional de Precios al Consumidor (INPC). "
+            "Se examina el comportamiento del índice general y de sus principales "
+            "componentes, así como las variaciones anuales y acumuladas durante "
+            "el periodo seleccionado."
+        )
+
     #filtros para el sidebar
-    st.sidebar.header(" 🔎︎ Filtros")
+    st.sidebar.header(":material/tune: Filtros")
+
     inicio, fin = st.sidebar.slider(
         "Rango de años",
         min_value=int(datos["Periodo"].min()),
         max_value=int(datos["Periodo"].max()),
-        value=(int(datos["Periodo"].min()), int(datos["Periodo"].max()))
+        value=(int(datos["Periodo"].min()), int(datos["Periodo"].max())),
+        help="Selecciona los años que deseas analizar."
     )
     seleccion = st.sidebar.multiselect(
         "Componentes a comparar",
         options=COMPONENTES,
         default=COMPONENTES,
-        format_func=lambda c: NOMBRES[c]
+        format_func=lambda c: NOMBRES[c],
+        help="Selecciona los componentes del INPC que deseas comparar en las gráficas."
     )
 
     #Con un solo año no se puede calcular inflacion ni variacion
@@ -82,6 +97,14 @@ def dashboard1():
     ultimo = filtrado.iloc[-1]
     variacion = (ultimo["INPC_General"] / primero["INPC_General"] - 1) * 100
     inflacion_prom = filtrado["Inflacion_General"].mean()  #ignora el NaN de 2000
+
+    st.divider()
+
+    st.subheader(":material/insights: Indicadores principales")
+    st.caption(
+        "Resumen de los cambios registrados en el INPC general "
+        "durante el periodo seleccionado."
+    )
 
     col1, col2, col3 = st.columns(3)
     col1.metric(
@@ -113,9 +136,9 @@ def dashboard1():
         "subieron los precios, en promedio, de un año al siguiente."
     )
     st.caption(
-        "Nota: el INPC se calcula aquí como promedio anual de los índices "
-        "mensuales, por lo que la inflación anual puede diferir de la cifra "
-        "oficial de diciembre a diciembre."
+        "Nota metodológica: el INPC utilizado corresponde al promedio anual "
+        "de los índices mensuales. Por esta razón, la inflación calculada "
+        "puede diferir de la variación oficial de diciembre a diciembre."
     )
 
     #Fila 1, Graficas A y B
@@ -124,7 +147,7 @@ def dashboard1():
 
     #Grafica A: INPC general por año
     with colA:
-        st.subheader("INPC general")
+        st.subheader(":material/show_chart: INPC general")
         graficaA = px.line(
             filtrado,
             x="Periodo",
@@ -152,15 +175,15 @@ def dashboard1():
             theme=None
         )
         st.caption(
-            f"Muestra el nivel del índice año por año. Entre {inicio} y {fin} "
-            f"pasó de {primero['INPC_General']:.1f} a "
-            f"{ultimo['INPC_General']:.1f} puntos. Entre más empinada la "
-            "línea, más rápido suben los precios."
+            f"Esta gráfica muestra la evolución del INPC general entre {inicio} y {fin}. "
+            f"Durante este periodo, el índice pasó de {primero['INPC_General']:.1f} "
+            f"a {ultimo['INPC_General']:.1f} puntos. Una pendiente más pronunciada "
+            "indica un mayor incremento del índice entre los años observados."
         )
 
     #Grafica B: componentes elegidos en el multiselect
     with colB:
-        st.subheader("Componentes del INPC")
+        st.subheader(":material/tune: Componentes del INPC")
         if seleccion:
             #se pasa a formato largo para tener una linea por componente
             largo = filtrado.melt(
@@ -209,9 +232,10 @@ def dashboard1():
             )
             mayor = ultimo[seleccion].astype(float).idxmax()
             st.caption(
-                "Cada línea es un componente del INPC. Como todos valen cerca "
-                "de 100 en 2018, la distancia entre líneas muestra cuáles han "
-                f"subido más que otros. En {fin}, el índice más alto es el de "
+                "Cada línea representa uno de los componentes seleccionados del INPC. "
+                "La comparación permite observar cómo han evolucionado los índices "
+                "a través del tiempo. "
+                f"En {fin}, el componente seleccionado con el índice más alto es "
                 f"{NOMBRES[mayor]} ({ultimo[mayor]:.1f} puntos)."
             )
         else:
@@ -223,7 +247,7 @@ def dashboard1():
 
     #Grafica C: inflacion anual del INPC general
     with colC:
-        st.subheader("Inflación anual")
+        st.subheader(":material/trending_up: Inflación anual")
         inflacion = filtrado.dropna(subset=["Inflacion_General"])
         graficaC = px.bar(
             inflacion,
@@ -247,25 +271,34 @@ def dashboard1():
             use_container_width=True,
             theme=None
         )
-        fila_max = inflacion.loc[inflacion["Inflacion_General"].idxmax()]
-        fila_min = inflacion.loc[inflacion["Inflacion_General"].idxmin()]
-        st.caption(
-            "Cada barra es cuánto subieron los precios (%) respecto al año "
-            f"anterior. La inflación más alta del rango fue de "
-            f"{fila_max['Inflacion_General']:.1f}% en {int(fila_max['Periodo'])} "
-            f"y la más baja de {fila_min['Inflacion_General']:.1f}% en "
-            f"{int(fila_min['Periodo'])}."
-        )
+        if not inflacion.empty:
+            fila_max = inflacion.loc[inflacion["Inflacion_General"].idxmax()]
+            fila_min = inflacion.loc[inflacion["Inflacion_General"].idxmin()]
+
+            st.caption(
+                "Las barras representan la variación porcentual del INPC general "
+                "respecto al año anterior. "
+                f"La inflación más alta del periodo fue de "
+                f"{fila_max['Inflacion_General']:.1f}% en "
+                f"{int(fila_max['Periodo'])}, mientras que la más baja fue de "
+                f"{fila_min['Inflacion_General']:.1f}% en "
+                f"{int(fila_min['Periodo'])}."
+            )
+        else:
+            st.info("No hay suficientes datos para calcular la inflación del periodo.")
 
     #Grafica D: variacion acumulada de cada componente en el rango
     with colD:
-        st.subheader("Variación acumulada")
+        st.subheader(":material/compare_arrows: Variación acumulada")
+        componentes_graficaD = ["INPC_General"] + seleccion
         acumulada = pd.DataFrame({
-            "Componente": [NOMBRES[c] for c in NOMBRES],
+            "Componente": [NOMBRES[c] for c in componentes_graficaD],
             "Variación (%)": [
-                (ultimo[c] / primero[c] - 1) * 100 for c in NOMBRES
+                (ultimo[c] / primero[c] - 1) * 100
+                for c in componentes_graficaD
             ]
         }).sort_values("Variación (%)")
+
         graficaD = px.bar(
             acumulada,
             x="Variación (%)",
@@ -293,19 +326,40 @@ def dashboard1():
             use_container_width=True,
             theme=None
         )
-        mayor_var = acumulada.iloc[-1]
-        menor_var = acumulada.iloc[0]
+        if len(acumulada) > 1:
+            mayor_var = acumulada.iloc[-1]
+            menor_var = acumulada.iloc[0]
+            st.caption(
+                f"Esta gráfica compara el incremento acumulado de los índices "
+                f"entre {inicio} y {fin}. El mayor aumento corresponde a "
+                f"{mayor_var['Componente']} "
+                f"({mayor_var['Variación (%)']:.1f}%), mientras que el menor "
+                f"corresponde a {menor_var['Componente']} "
+                f"({menor_var['Variación (%)']:.1f}%)."
+            )
+        else:
+            st.caption(
+                f"Se muestra la variación acumulada del INPC general entre "
+                f"{inicio} y {fin}, que sirve como referencia para comparar "
+                "los cambios de los componentes."
+            )
+    #tabla con los datos seleccionados vaya
+    with st.expander(":material/table_view: Consultar datos del periodo seleccionado" ):
         st.caption(
-            f"Compara cuánto subió cada índice (%) entre {inicio} y {fin}. "
-            f"{mayor_var['Componente']} subió más ({mayor_var['Variación (%)']:.1f}%) "
-            f"y {menor_var['Componente']} subió menos "
-            f"({menor_var['Variación (%)']:.1f}%)."
+            "Esta tabla contiene los valores anuales del INPC general, "
+            "sus componentes y la inflación calculada para el periodo."
+        )
+        st.dataframe(
+            filtrado,
+            use_container_width=True,
+            hide_index=True
         )
 
-    #tabla con los datos seleccionados vaya
-    with st.expander("Ver datos del rango seleccionado"):
-        st.dataframe(filtrado, use_container_width=True)
-
+    #Pie de pagina
+    st.divider()
+    st.caption(
+        "Proyecto final | Programación para la Extracción de Datos"
+    )
 
 if __name__ == "__main__":
     dashboard1()

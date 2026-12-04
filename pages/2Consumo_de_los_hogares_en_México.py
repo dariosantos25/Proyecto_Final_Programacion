@@ -3,11 +3,11 @@ import pandas as pd
 import plotly.express as px
 from datos_sql import leer_datos_sql
 
-# Importa las funciones de estilo para reutilizarlas en los demas dashboards
+#Importa las funciones de estilo para reutilizarlas en los demas dashboards
 from estilos import obtener_paleta_pastel, aplicar_estilo_grafica, aplicar_estilo_pagina, encabezado
 
 
-@st.cache_data
+@st.cache_data(ttl=3600)
 
 def leer_df():
     df = leer_datos_sql()
@@ -50,8 +50,10 @@ def ajustar_eje_anios(fig, inicio, fin):
 def dashboard2():
     #Configuracion de la pagina
     st.set_page_config(
-        page_title="Consumo de los hogares en México",
+        page_title="Consumo de los hogares | Proyecto final",
+        page_icon=":material/shopping_cart:",
         layout="wide",
+        initial_sidebar_state="expanded"
     )
     aplicar_estilo_pagina()
     #Carga de datos y paleta de colores
@@ -59,21 +61,34 @@ def dashboard2():
     paleta = obtener_paleta_pastel()
 
     #Encabezado del dashboard
-    encabezado("Dashboard 2: Consumo de los hogares en México",
-               "¿Cómo ha cambiado el consumo de los hogares y qué proporción representa del PIB?")
-
+    encabezado(
+        "Consumo de los hogares en México",
+        "¿Cómo ha cambiado el consumo de los hogares y qué proporción representa del PIB?"
+    )
+    st.subheader(":material/info: Acerca de este análisis")
+    with st.container(border=True):
+        st.write(
+            "En este apartado se analiza la evolución del consumo de los hogares "
+            "en México durante el periodo de estudio. Se examina el comportamiento "
+            "del gasto de consumo a través del tiempo, sus tasas de crecimiento "
+            "anual y su participación en el Producto Interno Bruto (PIB). "
+            "También se identifican los aumentos y las disminuciones del consumo "
+            "entre un año y otro."
+        )
     st.caption(
         "Periodo de análisis: 2000–2024. El consumo se presenta en billones "
         "de pesos constantes."
     )
 
     #Filtros en la barra lateral
-    st.sidebar.header(" 🔎︎ Filtros")
+    st.sidebar.header(":material/tune: Filtros")
+
     inicio, fin = st.sidebar.slider(
         "Rango de años",
         min_value=int(datos["Periodo"].min()),
         max_value=int(datos["Periodo"].max()),
         value=(int(datos["Periodo"].min()), int(datos["Periodo"].max())),
+        help="Selecciona los años que deseas analizar."
     )
 
     #Para calcular cambios y tendencias se necesitan al menos dos años
@@ -107,6 +122,11 @@ def dashboard2():
 
     #Indicadores principales
     st.divider()
+    st.subheader(":material/insights: Indicadores principales")
+    st.caption(
+        "Resumen del comportamiento del consumo de los hogares "
+        "durante el periodo seleccionado."
+    )
     col1, col2, col3, col4 = st.columns(4)
 
     col1.metric(
@@ -141,8 +161,8 @@ def dashboard2():
         "Nota metodológica: el indicador de consumo corresponde al gasto de "
         "consumo final de los hogares y las instituciones sin fines de lucro "
         "al servicio de los hogares, expresado en moneda local constante. "
-        "El crecimiento anual y la participación del PIB se muestran como "
-        "porcentajes proporcionados por la fuente."
+        "Las tasas de crecimiento anual y la participación del consumo en el "
+        "PIB corresponden a los porcentajes proporcionados por la fuente."
     )
 
     #Primera fila de graficas
@@ -151,7 +171,7 @@ def dashboard2():
 
     #Grafica A: evolucion del consumo de los hogares
     with colA:
-        st.subheader("Evolución del consumo")
+        st.subheader(":material/show_chart: Evolución del consumo")
         graficaA = px.line(
             filtrado,
             x="Periodo",
@@ -183,14 +203,17 @@ def dashboard2():
         )
 
         st.caption(
-            f"El consumo pasó de {primero['Consumo_Billones']:,.2f} a "
-            f"{ultimo['Consumo_Billones']:,.2f} billones de pesos constantes "
-            f"entre {inicio} y {fin}."
+            f"Esta gráfica muestra la evolución del consumo de los hogares "
+            f"entre {inicio} y {fin}. Durante este periodo, el consumo pasó de "
+            f"{primero['Consumo_Billones']:,.2f} a "
+            f"{ultimo['Consumo_Billones']:,.2f} billones de pesos constantes. "
+            "La tendencia permite identificar cómo ha cambiado el gasto de "
+            "consumo a través del tiempo."
         )
 
     #Grafica B: crecimiento porcentual anual del consumo
     with colB:
-        st.subheader("Crecimiento anual del consumo")
+        st.subheader(":material/trending_up: Crecimiento anual del consumo")
 
         crecimiento = filtrado.dropna(subset=["Crecimiento_Consumo"]).copy()
         graficaB = px.bar(
@@ -231,11 +254,15 @@ def dashboard2():
             fila_min = crecimiento.loc[crecimiento["Crecimiento_Consumo"].idxmin()]
 
             st.caption(
+                "Las barras muestran el porcentaje de crecimiento o disminución "
+                "del consumo respecto al año anterior. "
                 f"El crecimiento más alto fue de "
                 f"{fila_max['Crecimiento_Consumo']:.2f}% en "
-                f"{int(fila_max['Periodo'])}; el más bajo fue de "
+                f"{int(fila_max['Periodo'])}, mientras que el más bajo fue de "
                 f"{fila_min['Crecimiento_Consumo']:.2f}% en "
-                f"{int(fila_min['Periodo'])}."
+                f"{int(fila_min['Periodo'])}. "
+                "Los valores positivos representan crecimiento y los negativos "
+                "indican una disminución."
             )
         else:
             st.info("No hay datos de crecimiento para el rango seleccionado.")
@@ -246,7 +273,7 @@ def dashboard2():
 
     #Grafica C: participacion del consumo en el PIB
     with colC:
-        st.subheader("Participación del consumo en el PIB")
+        st.subheader(":material/pie_chart: Participación del consumo en el PIB")
 
         participacion = filtrado.dropna(subset=["Consumo_Porcentaje_PIB"]).copy()
         graficaC = px.line(
@@ -288,18 +315,22 @@ def dashboard2():
             ]
 
             st.caption(
-                f"En el rango seleccionado, la participación más alta fue de "
+                "Esta gráfica muestra qué proporción del Producto Interno Bruto "
+                "representa el consumo de los hogares en cada año. "
+                f"En el periodo seleccionado, la participación más alta fue de "
                 f"{mayor_participacion['Consumo_Porcentaje_PIB']:.2f}% en "
-                f"{int(mayor_participacion['Periodo'])} y la más baja fue de "
-                f"{menor_participacion['Consumo_Porcentaje_PIB']:.2f}% en "
-                f"{int(menor_participacion['Periodo'])}."
+                f"{int(mayor_participacion['Periodo'])}, mientras que la más baja "
+                f"fue de {menor_participacion['Consumo_Porcentaje_PIB']:.2f}% en "
+                f"{int(menor_participacion['Periodo'])}. "
+                "Esto permite observar los cambios en la participación del consumo "
+                "dentro de la actividad económica del país."
             )
         else:
             st.info("No hay datos de participación del PIB para el rango seleccionado.")
 
     #Grafica D: cambio absoluto anual del consumo
     with colD:
-        st.subheader("Cambio anual en el consumo")
+        st.subheader(":material/compare_arrows: Cambio anual en el consumo")
 
         cambio = filtrado.dropna(subset=["Cambio_Consumo_Billones"]).copy()
         graficaD = px.bar(
@@ -335,12 +366,20 @@ def dashboard2():
         )
 
         st.caption(
-            "Representa la diferencia entre el consumo de un año y el anterior. "
-            "Un valor positivo indica aumento y uno negativo indica disminución."
+            "Esta gráfica representa la diferencia entre el consumo de un año "
+            "y el del año anterior, expresada en billones de pesos constantes. "
+            "Las barras positivas indican un aumento del consumo, mientras que "
+            "las negativas representan una disminución. Esto permite identificar "
+            "los años en los que se presentaron los mayores cambios."
         )
 
     #Tabla con los datos del rango seleccionado
-    with st.expander("Ver datos del rango seleccionado"):
+    with st.expander(":material/table_view: Consultar datos del periodo seleccionado"):
+        st.caption(
+            "Esta tabla presenta los valores anuales del consumo de los hogares, "
+            "su crecimiento, su participación en el PIB y el cambio absoluto "
+            "respecto al año anterior."
+        )
         columnas_tabla = [
             "Periodo",
             "Consumo_Billones",
@@ -365,6 +404,10 @@ def dashboard2():
             hide_index=True,
         )
 
-
+    #Pie de pagina
+    st.divider()
+    st.caption(
+        "Proyecto final | Programación para la Extracción de Datos"
+    )
 if __name__ == "__main__":
     dashboard2()
