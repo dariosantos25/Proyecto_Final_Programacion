@@ -98,6 +98,5 @@ Almacena los archivos CSV obtenidos durante la extracción.
 imagenes/ -
 Contiene las imágenes utilizadas en la aplicación.
 
-.streamlit/
-
+.streamlit/- 
 Contiene la configuración visual de Streamlit.
